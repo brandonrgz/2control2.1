@@ -1,0 +1,3112 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinanzaFlow CRM — Control Financiero & Ventas Local</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js para gráficos financieros -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Contenedor Toast / Mensajes del Sistema -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal de Confirmación Personalizado -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirmar acción</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">¿Estás seguro de continuar?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Cancelar</button>
+        <button id="confirm-ok" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PANTALLA DE INICIO DE SESIÓN PROFESIONAL                  -->
+  <!-- ========================================================= -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 relative overflow-hidden">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-violet-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden fade-in relative z-10">
+      <!-- Columna Izquierda: Marca y Beneficios -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white p-7 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center border border-white/20">
+              <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <span class="font-extrabold text-xl tracking-tight">Finanza<span class="text-indigo-200">Flow</span></span>
+              <span class="block text-[10px] uppercase tracking-widest text-indigo-200 font-semibold">Workspace Financiero</span>
+            </div>
+          </div>
+
+          <h2 class="text-2xl font-extrabold leading-snug mb-3">Control claro de tu negocio y tus finanzas personales.</h2>
+          <p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed mb-6">
+            Administra ventas, márgenes, tarjetas y recordatorios operativos sin mezclarlos con tus entradas y gastos personales.
+          </p>
+
+          <ul class="space-y-3 text-xs text-indigo-50">
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>Espacio personal separado para entradas y gastos</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>CRM de clientes, tarjetas de crédito y alertas</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>Respaldos instantáneos en JSON y CSV</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-indigo-200">
+          <span>Sesión protegida en navegador</span>
+          <span class="font-semibold">v2.1</span>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Formulario Login / Registro Inicial -->
+      <div class="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <span id="auth-mode-badge" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Acceso al Sistema</span>
+            <h1 id="auth-heading" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">Iniciar Sesión</h1>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Cambiar tema">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          </button>
+        </div>
+
+        <form id="login-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="auth-name-group" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nombre Completo</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="auth-name" placeholder="Ej. Brandon Rodríguez" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Correo Electrónico</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="email" id="auth-email" required placeholder="admin@finanzaflow.local" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Contraseña</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="auth-password" required placeholder="••••••••" class="w-full pl-10 pr-11 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" onclick="togglePasswordVisibility()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-3.5 top-1/2 -translate-y-1/2" title="Mostrar/ocultar contraseña">
+                <i id="auth-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-0.5">
+            <label class="flex items-center gap-2 text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="auth-remember" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Mantener sesión activa</span>
+            </label>
+            <button type="button" onclick="fillDemoCredentials()" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              Usar credenciales demo
+            </button>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Entrar al Panel</span>
+          </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Demo: <strong class="text-slate-700 dark:text-slate-300">admin@finanzaflow.local</strong> / <strong class="text-slate-700 dark:text-slate-300">123456</strong></span>
+          <button type="button" onclick="switchAuthMode()" id="auth-toggle-mode-btn" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            Configurar nueva cuenta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LAYOUT PRINCIPAL DE LA APLICACIÓN                         -->
+  <!-- ========================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Overlay móvil para sidebar -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Barra Lateral (Sidebar) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      <div>
+        <!-- Logo -->
+        <div class="h-16 px-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Finanza<span class="text-indigo-600 dark:text-indigo-400">Flow</span></span>
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">LocalStorage CRM</span>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Perfil de Usuario Activo -->
+        <div class="px-4 pt-3 pb-1">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="user-avatar" class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">B</div>
+              <div class="min-w-0">
+                <p id="user-display-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Usuario</p>
+                <p id="user-display-email" class="text-[10px] text-slate-500 truncate">usuario@correo.com</p>
+              </div>
+            </div>
+            <button onclick="logoutUser()" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0" title="Cerrar sesión">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navegación -->
+        <nav class="p-4 space-y-1.5 overflow-y-auto max-h-[calc(100vh-15.5rem)]">
+          <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span>Dashboard General</span>
+          </button>
+          <button onclick="navigate('sales')" data-nav="sales" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+            <span>Ventas y Ganancias</span>
+          </button>
+          <button onclick="navigate('expenses')" data-nav="expenses" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="receipt" class="w-5 h-5"></i>
+            <span>Control de Gastos</span>
+          </button>
+          <button onclick="navigate('analysis')" data-nav="analysis" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="chart-no-axes-combined" class="w-5 h-5"></i><span>Análisis y pagos recurrentes</span>
+          </button>
+          <button onclick="navigate('personal')" data-nav="personal" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="user-check" class="w-5 h-5"></i>
+              <span>Finanzas Personales</span>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300">Personal</span>
+          </button>
+          <button onclick="navigate('clients')" data-nav="clients" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span>Clientes (CRM)</span>
+          </button>
+          <button onclick="navigate('cards')" data-nav="cards" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="credit-card" class="w-5 h-5"></i>
+            <span>Tarjetas de Crédito</span>
+          </button>
+          <button onclick="navigate('calendar')" data-nav="calendar" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              <span>Calendario y Alertas</span>
+            </div>
+            <span id="sidebar-badge" class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-rose-500 text-white">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer de Sidebar: Respaldos y Datos -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-900/70">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">Respaldo Local</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportJSON()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-700 dark:text-slate-200 shadow-2xs transition" title="Exportar JSON completo">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-500"></i> JSON
+          </button>
+          <button onclick="exportCSV()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-slate-700 dark:text-slate-200 shadow-2xs transition" title="Exportar Movimientos CSV">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-500"></i> CSV
+          </button>
+        </div>
+        <label class="flex items-center justify-center gap-1.5 w-full px-3 py-2 rounded-xl text-xs font-medium bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 cursor-pointer transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar Respaldo JSON
+          <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </aside>
+
+    <!-- Área de Contenido Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Topbar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">Dashboard General</h1>
+            <p id="current-date-label" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Botón Datos Demo / Limpiar -->
+          <div class="relative" id="data-menu-wrapper">
+            <button onclick="toggleDropdown('data-dropdown')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-xs font-medium" title="Opciones de Datos">
+              <i data-lucide="database" class="w-4 h-4 text-indigo-500"></i>
+              <span class="hidden md:inline">Datos</span>
+            </button>
+            <div id="data-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl py-2 z-50 fade-in">
+              <button onclick="loadDemoDataConfirm()" class="w-full px-4 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Cargar datos de ejemplo
+              </button>
+              <button onclick="clearAllDataConfirm()" class="w-full px-4 py-2.5 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Borrar todos los datos
+              </button>
+            </div>
+          </div>
+
+          <!-- Centro de Notificaciones -->
+          <div class="relative" id="notif-wrapper">
+            <button onclick="toggleDropdown('notif-dropdown')" class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Notificaciones y Alertas">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">0</span>
+            </button>
+
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden fade-in">
+              <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/50">
+                <span class="font-bold text-sm">Centro de Alertas</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="requestBrowserNotifications()" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 transition">
+                    Activar Push
+                  </button>
+                  <button onclick="sendTestNotification()" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 transition">
+                    Probar
+                  </button>
+                </div>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+              <div class="p-2.5 bg-slate-50 dark:bg-slate-800/40 text-center border-t border-slate-100 dark:border-slate-800">
+                <button onclick="navigate('calendar'); toggleDropdown('notif-dropdown')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                  Ver Calendario y Recordatorios →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toggle Modo Oscuro / Claro -->
+          <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Cambiar tema">
+            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Contenedor Dinámico de Vistas -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- 1. DASHBOARD GENERAL                                      -->
+        <!-- ========================================================= -->
+        <section id="view-dashboard" class="view-section space-y-6 fade-in">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ingresos Totales</span>
+                <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-income" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0.00</div>
+              <p id="kpi-income-sub" class="text-xs text-slate-500 mt-1">0 ventas registradas</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gastos Operativos</span>
+                <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
+                  <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-expenses" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0.00</div>
+              <p id="kpi-expenses-sub" class="text-xs text-slate-500 mt-1">0 gastos registrados</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ganancia Neta</span>
+                <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-net-profit" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">$0.00</div>
+              <p id="kpi-profit-sub" class="text-xs text-slate-500 mt-1">Ventas - Costos - Gastos</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Deuda Tarjetas</span>
+                <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-card-debt" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0.00</div>
+              <p id="kpi-card-sub" class="text-xs text-slate-500 mt-1">0% de línea utilizada</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs sm:col-span-2 xl:col-span-1">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recordatorios</span>
+                <div class="p-2 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400">
+                  <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-reminders" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</div>
+              <p id="kpi-reminders-sub" class="text-xs text-slate-500 mt-1">Pendientes activos</p>
+            </div>
+          </div>
+
+          <!-- Resumen financiero por día -->
+          <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Control diario de gastos y ganancias</h2>
+                <p class="text-xs text-slate-500">Consulta cuánto vendiste, cuánto gastaste y cuánto ganaste en cualquier día.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="daily-summary-date" class="text-xs font-semibold text-slate-500">Fecha:</label>
+                <input type="date" id="daily-summary-date" onchange="renderDailySummary()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">Ventas del día</p><p id="daily-income" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">$0.00</p><p id="daily-sales-count" class="text-[11px] text-slate-500 mt-1">0 ventas</p></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-amber-700 dark:text-amber-400">Costo de ventas</p><p id="daily-cost" class="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-1">$0.00</p></div>
+              <div class="rounded-xl bg-rose-50 dark:bg-rose-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-rose-700 dark:text-rose-400">Gastos del día</p><p id="daily-expenses" class="text-xl font-extrabold text-rose-700 dark:text-rose-300 mt-1">$0.00</p><p id="daily-expenses-count" class="text-[11px] text-slate-500 mt-1">0 gastos</p></div>
+              <div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-indigo-700 dark:text-indigo-400">Ganancia neta del día</p><p id="daily-profit" class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300 mt-1">$0.00</p><p class="text-[11px] text-slate-500 mt-1">Ventas - costos - gastos</p></div>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold mb-2">Movimientos de la fecha seleccionada</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase"><th class="py-2 px-2">Tipo</th><th class="py-2 px-2">Concepto</th><th class="py-2 px-2 text-right">Importe</th><th class="py-2 px-2 text-right">Resultado</th></tr></thead>
+                  <tbody id="daily-movements-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Flujo Financiero Mensual</h2>
+                  <p class="text-xs text-slate-500">Comparativa de Ingresos, Gastos y Ganancia Neta</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="navigate('sales')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">+ Nueva Venta</button>
+                  <button onclick="navigate('expenses')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">+ Gasto</button>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="monthlyChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col">
+              <div class="mb-4">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Distribución de Gastos</h2>
+                <p class="text-xs text-slate-500">Por categoría registrada</p>
+              </div>
+              <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+                <canvas id="expensesDoughnutChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="mb-4">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Ingresos por método de pago</h2>
+                <p class="text-xs text-slate-500">Total recibido por cada forma de cobro</p>
+              </div>
+              <div class="relative h-64 w-full"><canvas id="incomeMethodChart"></canvas></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="mb-4">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Gastos por método de pago</h2>
+                <p class="text-xs text-slate-500">Total pagado por efectivo, transferencia o tarjeta</p>
+              </div>
+              <div class="relative h-64 w-full"><canvas id="expenseMethodChart"></canvas></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs lg:col-span-2">
+              <div class="mb-4">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Gastos por concepto</h2>
+                <p class="text-xs text-slate-500">Desglose individual de cada concepto registrado</p>
+              </div>
+              <div class="relative h-72 w-full"><canvas id="expenseConceptChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-base">Próximos Vencimientos y Recordatorios</h3>
+                <button onclick="navigate('calendar')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ver todo</button>
+              </div>
+              <div id="dash-upcoming-list" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-base">Últimas Ventas con Margen</h3>
+                <button onclick="navigate('sales')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ir a Ventas</button>
+              </div>
+              <div id="dash-recent-sales" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. VENTAS (CON COSTO Y GANANCIA)                          -->
+        <!-- ========================================================= -->
+        <section id="view-sales" class="view-section hidden space-y-6 fade-in">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="text-lg font-bold">Registrar Nueva Venta</h2>
+                <p class="text-xs text-slate-500">Calcula automáticamente la ganancia bruta y margen porcentual</p>
+              </div>
+              <div class="flex items-center gap-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-4 py-2 rounded-xl">
+                <div>
+                  <span class="block text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">Ganancia Estimada</span>
+                  <div class="flex items-baseline gap-2">
+                    <span id="sale-preview-profit" class="text-base font-extrabold text-emerald-700 dark:text-emerald-300">$0.00</span>
+                    <span id="sale-preview-margin" class="text-xs font-bold px-1.5 py-0.5 rounded bg-emerald-200/70 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200">0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <form id="sale-form" onsubmit="handleAddSale(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Cliente (Selecciona o escribe nuevo)</label>
+                <input list="clients-datalist" id="sale-client" required placeholder="Ej. María González" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <datalist id="clients-datalist"></datalist>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Producto / Servicio</label>
+                <input type="text" id="sale-product" required placeholder="Ej. Diseño Web Corporativo" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Precio de Venta ($)</label>
+                <input type="number" step="0.01" min="0" id="sale-price" required oninput="updateSalePreview()" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Costo ($)</label>
+                <input type="number" step="0.01" min="0" id="sale-cost" required oninput="updateSalePreview()" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Método de Pago</label>
+                <select id="sale-payment" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Transferencia">Transferencia Bancaria</option>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Tarjeta de Crédito">Tarjeta de Crédito / Débito</option>
+                  <option value="PayPal / Stripe">PayPal / Stripe</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Fecha de Venta</label>
+                <input type="date" id="sale-date" required class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="lg:col-span-2 flex items-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Registrar Venta
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-bold text-base">Historial de Ventas</h3>
+              <div class="flex flex-wrap gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="sales-search" oninput="renderSales()" placeholder="Buscar cliente o producto..." class="pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <select id="sales-filter-method" onchange="renderSales()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <option value="">Todos los métodos</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+                  <option value="PayPal / Stripe">PayPal / Stripe</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3">Fecha</th>
+                    <th class="py-3 px-3">Cliente</th>
+                    <th class="py-3 px-3">Producto / Servicio</th>
+                    <th class="py-3 px-3">Método</th>
+                    <th class="py-3 px-3 text-right">Venta</th>
+                    <th class="py-3 px-3 text-right">Costo</th>
+                    <th class="py-3 px-3 text-right">Ganancia</th>
+                    <th class="py-3 px-3 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                <tfoot class="bg-slate-50 dark:bg-slate-800/60 font-bold text-sm border-t-2 border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <td colspan="4" class="py-3 px-3 text-right text-xs uppercase text-slate-500">Totales Filtrados:</td>
+                    <td id="sales-total-revenue" class="py-3 px-3 text-right text-slate-900 dark:text-white">$0.00</td>
+                    <td id="sales-total-cost" class="py-3 px-3 text-right text-slate-600 dark:text-slate-300">$0.00</td>
+                    <td id="sales-total-profit" class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">$0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. GASTOS OPERATIVOS                                      -->
+        <!-- ========================================================= -->
+        <section id="view-expenses" class="view-section hidden space-y-6 fade-in">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <h2 class="text-lg font-bold mb-1">Registrar Nuevo Gasto</h2>
+            <p class="text-xs text-slate-500 mb-5">Si seleccionas una Tarjeta de Crédito registrada, el monto se sumará automáticamente a su saldo utilizado.</p>
+
+            <form id="expense-form" onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Concepto del Gasto</label>
+                <input type="text" id="exp-concept" required placeholder="Ej. Suscripción Hosting / Pago luz" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Categoría</label>
+                <select id="exp-category" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Operativos">Operativos</option>
+                  <option value="Insumos">Insumos</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Servicios">Servicios</option>
+                  <option value="Otros">Otros</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Monto ($)</label>
+                <input type="number" step="0.01" min="0.01" id="exp-amount" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Fecha</label>
+                <input type="date" id="exp-date" required class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Método de Pago (Cuenta o Tarjeta de Crédito)</label>
+                <select id="exp-payment-method" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+
+              <div class="lg:col-span-2 flex items-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-500/20 transition flex items-center justify-center gap-2">
+                  <i data-lucide="minus-circle" class="w-4 h-4"></i> Guardar Gasto
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-bold text-base">Historial de Gastos</h3>
+              <div class="flex flex-wrap gap-2">
+                <select id="exp-filter-cat" onchange="renderExpenses()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <option value="">Todas las categorías</option>
+                  <option value="Operativos">Operativos</option>
+                  <option value="Insumos">Insumos</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Servicios">Servicios</option>
+                  <option value="Otros">Otros</option>
+                </select>
+                <input type="month" id="exp-filter-month" onchange="renderExpenses()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3">Fecha</th>
+                    <th class="py-3 px-3">Concepto</th>
+                    <th class="py-3 px-3">Categoría</th>
+                    <th class="py-3 px-3">Método de Pago</th>
+                    <th class="py-3 px-3 text-right">Monto</th>
+                    <th class="py-3 px-3 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                <tfoot class="bg-slate-50 dark:bg-slate-800/60 font-bold text-sm border-t-2 border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <td colspan="4" class="py-3 px-3 text-right text-xs uppercase text-slate-500">Total Gastos Filtrados:</td>
+                    <td id="expenses-total-amount" class="py-3 px-3 text-right text-rose-600 dark:text-rose-400">$0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ANÁLISIS SEMANAL / MENSUAL Y PAGOS RECURRENTES           -->
+        <!-- ========================================================= -->
+        <section id="view-analysis" class="view-section hidden space-y-6 fade-in">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+              <div><h2 class="text-lg font-bold">Análisis financiero</h2><p class="text-xs text-slate-500">Compara ventas, costos, gastos y utilidad del negocio.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <select id="analysis-period" onchange="renderAnalysis()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="month">Análisis mensual</option><option value="week">Análisis semanal</option></select>
+                <input type="month" id="analysis-month" onchange="renderAnalysis()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">Ventas</p><p id="analysis-sales" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">$0.00</p></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-amber-700 dark:text-amber-400">Costo de ventas</p><p id="analysis-cost" class="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-1">$0.00</p></div>
+              <div class="rounded-xl bg-rose-50 dark:bg-rose-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-rose-700 dark:text-rose-400">Gastos</p><p id="analysis-expenses" class="text-xl font-extrabold text-rose-700 dark:text-rose-300 mt-1">$0.00</p></div>
+              <div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 p-4"><p class="text-[11px] font-semibold uppercase text-indigo-700 dark:text-indigo-400">Ganancia neta</p><p id="analysis-profit" class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300 mt-1">$0.00</p></div>
+            </div>
+            <div class="relative h-80 w-full"><canvas id="analysisChart"></canvas></div>
+            <p id="analysis-caption" class="text-xs text-slate-500 mt-3"></p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="mb-5"><h2 class="text-lg font-bold">Pagos recurrentes mensuales</h2><p class="text-xs text-slate-500">Registra servicios, rentas, suscripciones y otros compromisos fijos. El sistema avisa del vencimiento y evita duplicar el pago en el mismo mes.</p></div>
+            <form id="recurring-form" onsubmit="handleAddRecurring(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-6">
+              <div class="lg:col-span-2"><label class="block text-xs font-semibold mb-1.5">Concepto</label><input id="recurring-name" required maxlength="80" placeholder="Ej. Renta / Internet" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+              <div><label class="block text-xs font-semibold mb-1.5">Monto ($)</label><input id="recurring-amount" type="number" min="0.01" step="0.01" required placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+              <div><label class="block text-xs font-semibold mb-1.5">Día de pago</label><input id="recurring-day" type="number" min="1" max="31" value="1" required class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+              <div><label class="block text-xs font-semibold mb-1.5">Categoría</label><select id="recurring-category" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option>Servicios</option><option>Operativos</option><option>Insumos</option><option>Marketing</option><option>Otros</option></select></div>
+              <div><label class="block text-xs font-semibold mb-1.5">Método</label><select id="recurring-method" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option>Transferencia</option><option>Efectivo</option><option>Tarjeta de Débito</option></select></div>
+              <div class="sm:col-span-2 lg:col-span-6"><button class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"><i data-lucide="plus" class="w-4 h-4 inline mr-1"></i>Agregar pago recurrente</button></div>
+            </form>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4"><p class="text-[11px] uppercase font-semibold text-slate-500">Compromisos mensuales</p><p id="recurring-total" class="text-xl font-extrabold mt-1">$0.00</p></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-950/30 p-4"><p class="text-[11px] uppercase font-semibold text-amber-700 dark:text-amber-400">Pendientes este mes</p><p id="recurring-pending" class="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-1">$0.00</p></div>
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-4"><p class="text-[11px] uppercase font-semibold text-emerald-700 dark:text-emerald-400">Pagados este mes</p><p id="recurring-paid" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">$0.00</p></div>
+            </div>
+            <div id="recurring-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3B. FINANZAS PERSONALES (ENTRADAS Y GASTOS SEPARADOS)     -->
+        <!-- ========================================================= -->
+        <section id="view-personal" class="view-section hidden space-y-6 fade-in">
+          <div class="bg-gradient-to-r from-violet-50 to-indigo-50 dark:from-violet-950/40 dark:to-indigo-950/30 border border-violet-200/80 dark:border-violet-800/60 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-violet-600 text-white shadow-xs shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Espacio Personal Independiente del Negocio</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300">Tus entradas y gastos personales se calculan por separado para que no alteren la utilidad ni los gastos operativos de tu empresa.</p>
+              </div>
+            </div>
+            <button onclick="exportPersonalCSV()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-700 hover:border-violet-500 text-violet-700 dark:text-violet-300 transition flex items-center gap-1.5 shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar Personal CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Entradas Personales</span>
+                <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="personal-kpi-income" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">$0.00</div>
+              <p id="personal-kpi-income-sub" class="text-xs text-slate-500 mt-1">0 entradas registradas</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gastos Personales</span>
+                <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="personal-kpi-expenses" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">$0.00</div>
+              <p id="personal-kpi-expenses-sub" class="text-xs text-slate-500 mt-1">0 gastos registrados</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Balance Personal Neto</span>
+                <div class="p-2 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400">
+                  <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="personal-kpi-balance" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0.00</div>
+              <p class="text-xs text-slate-500 mt-1">Entradas - Gastos personales</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tasa de Ahorro</span>
+                <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+                  <i data-lucide="percent" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="personal-kpi-savings" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0%</div>
+              <p class="text-xs text-slate-500 mt-1">Sobre entradas personales</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <h3 class="text-lg font-bold mb-1">Registrar Entrada o Gasto Personal</h3>
+            <p class="text-xs text-slate-500 mb-5">Lleva el control de tu sueldo, ingresos extra, vivienda, comida, transporte o suscripciones personales.</p>
+
+            <form id="personal-form" onsubmit="handleAddPersonalMovement(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tipo</label>
+                <select id="per-type" onchange="updatePersonalCategoryOptions()" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                  <option value="expense">Gasto Personal (-)</option>
+                  <option value="income">Entrada Personal (+)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Categoría</label>
+                <select id="per-category" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Concepto / Descripción</label>
+                <input type="text" id="per-concept" required placeholder="Ej. Quincena / Supermercado / Renta" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Monto ($)</label>
+                <input type="number" step="0.01" min="0.01" id="per-amount" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Fecha</label>
+                <input type="date" id="per-date" required class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Método / Tarjeta</label>
+                <select id="per-payment-method" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Notas (Opcional)</label>
+                <input type="text" id="per-notes" placeholder="Detalle adicional..." class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+
+              <div class="lg:col-span-2 flex items-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-700 text-white shadow-sm shadow-violet-500/20 transition flex items-center justify-center gap-2">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Guardar Movimiento Personal
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-bold text-base">Historial Personal (Entradas y Gastos)</h3>
+              <div class="flex flex-wrap gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="per-search" oninput="renderPersonalMovements()" placeholder="Buscar concepto o nota..." class="pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                </div>
+                <select id="per-filter-type" onchange="renderPersonalMovements()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <option value="">Todos los tipos</option>
+                  <option value="income">Entradas (+)</option>
+                  <option value="expense">Gastos (-)</option>
+                </select>
+                <input type="month" id="per-filter-month" onchange="renderPersonalMovements()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3">Fecha</th>
+                    <th class="py-3 px-3">Tipo</th>
+                    <th class="py-3 px-3">Concepto y Notas</th>
+                    <th class="py-3 px-3">Categoría</th>
+                    <th class="py-3 px-3">Método</th>
+                    <th class="py-3 px-3 text-right">Monto</th>
+                    <th class="py-3 px-3 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="personal-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                <tfoot class="bg-slate-50 dark:bg-slate-800/60 font-bold text-sm border-t-2 border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <td colspan="5" class="py-3 px-3 text-right text-xs uppercase text-slate-500">Balance Neto Filtrado:</td>
+                    <td id="personal-total-filtered" class="py-3 px-3 text-right text-violet-600 dark:text-violet-400">$0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. CLIENTES (CRM)                                         -->
+        <!-- ========================================================= -->
+        <section id="view-clients" class="view-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs h-fit">
+              <h2 class="text-lg font-bold mb-1">Nuevo Cliente</h2>
+              <p class="text-xs text-slate-500 mb-4">Registra tus contactos comerciales y haz seguimiento de su valor.</p>
+
+              <form id="client-form" onsubmit="handleAddClient(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nombre Completo *</label>
+                  <input type="text" id="cli-name" required placeholder="Ej. Carlos Mendoza" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Teléfono / WhatsApp</label>
+                  <input type="text" id="cli-phone" placeholder="Ej. +52 722 123 4567" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Correo Electrónico</label>
+                  <input type="email" id="cli-email" placeholder="cliente@empresa.com" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Empresa / Notas</label>
+                  <textarea id="cli-notes" rows="2" placeholder="Empresa, preferencias, RFC..." class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition flex items-center justify-center gap-2">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> Guardar Cliente
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+              <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                  <h3 class="font-bold text-base">Directorio de Clientes</h3>
+                  <input type="text" id="client-search" oninput="renderClients()" placeholder="Buscar por nombre o empresa..." class="px-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div id="clients-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+              </div>
+
+              <div id="client-detail-card" class="hidden bg-white dark:bg-slate-900 p-6 rounded-2xl border-2 border-indigo-500/40 shadow-md fade-in">
+                <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Ficha Detallada CRM</span>
+                    <h3 id="detail-cli-name" class="text-xl font-extrabold mt-0.5">Nombre Cliente</h3>
+                    <p id="detail-cli-meta" class="text-xs text-slate-500 mt-1"></p>
+                  </div>
+                  <button onclick="document.getElementById('client-detail-card').classList.add('hidden')" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div class="grid grid-cols-3 gap-3 my-4">
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                    <span class="text-[11px] text-slate-500 block">Compras</span>
+                    <span id="detail-cli-count" class="text-lg font-bold">0</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                    <span class="text-[11px] text-slate-500 block">Ingresos Generados</span>
+                    <span id="detail-cli-revenue" class="text-lg font-bold text-slate-900 dark:text-white">$0.00</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40">
+                    <span class="text-[11px] text-emerald-700 dark:text-emerald-400 block">Ganancia Neta</span>
+                    <span id="detail-cli-profit" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">$0.00</span>
+                  </div>
+                </div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Historial de Operaciones</h4>
+                <div id="detail-cli-sales" class="space-y-2 max-h-52 overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. TARJETAS DE CRÉDITO                                    -->
+        <!-- ========================================================= -->
+        <section id="view-cards" class="view-section hidden space-y-6 fade-in">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <h2 class="text-lg font-bold mb-1">Agregar Tarjeta de Crédito</h2>
+            <p class="text-xs text-slate-500 mb-5">Controla límites, porcentajes de utilización y alertas automáticas de corte y pago.</p>
+
+            <form id="card-form" onsubmit="handleAddCard(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nombre / Banco</label>
+                <input type="text" id="card-name" required placeholder="Ej. BBVA Azul / Nu Crédito" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Límite de Crédito ($)</label>
+                <input type="number" step="0.01" min="1" id="card-limit" required placeholder="20000" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Saldo Usado ($)</label>
+                <input type="number" step="0.01" min="0" id="card-used" required value="0" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Día Corte (1-31)</label>
+                <input type="number" min="1" max="31" id="card-cutoff" required placeholder="15" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Día Pago (1-31)</label>
+                <input type="number" min="1" max="31" id="card-due" required placeholder="5" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-6 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition flex items-center gap-2">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i> Guardar Tarjeta
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+          <div id="pay-card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+              <h3 class="text-lg font-bold mb-1">Registrar Abono / Pago a Tarjeta</h3>
+              <p id="pay-card-subtitle" class="text-xs text-slate-500 mb-4"></p>
+              <form onsubmit="handlePayCardSubmit(event)" class="space-y-4">
+                <input type="hidden" id="pay-card-id" />
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Monto a pagar ($)</label>
+                  <input type="number" step="0.01" min="0.01" id="pay-card-amount" required class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <input type="checkbox" id="pay-card-create-expense" class="rounded text-indigo-600" />
+                  Registrar también como gasto de flujo de efectivo
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="closePayCardModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
+                  <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Aplicar Pago</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 6. CALENDARIO, RECORDATORIOS Y NOTIFICACIONES             -->
+        <!-- ========================================================= -->
+        <section id="view-calendar" class="view-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <h2 id="calendar-month-title" class="text-lg font-extrabold capitalize">Calendario</h2>
+                  <div class="flex flex-wrap items-center gap-3 mt-1 text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Recordatorio</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Corte TDC</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Pago TDC</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ventas/Gastos</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violet-500"></span> Personal</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="resetCalendarToday()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Hoy</button>
+                  <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase text-slate-400 pb-2">
+                <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+              </div>
+              <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+
+              <div id="calendar-day-detail" class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <h4 id="selected-day-title" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Eventos del día</h4>
+                <div id="selected-day-events" class="space-y-2 text-xs"></div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-base">Nuevo Recordatorio</h3>
+                  <button onclick="requestBrowserNotifications()" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                    <i data-lucide="bell" class="w-3.5 h-3.5"></i> Permitir Alertas
+                  </button>
+                </div>
+
+                <form id="reminder-form" onsubmit="handleAddReminder(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Título del Recordatorio</label>
+                    <input type="text" id="rem-title" required placeholder="Ej. Cobrar factura Cliente X" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-semibold mb-1">Fecha</label>
+                      <input type="date" id="rem-date" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold mb-1">Hora</label>
+                      <input type="time" id="rem-time" required value="09:00" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Prioridad</label>
+                    <select id="rem-priority" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                      <option value="Alta">Alta</option>
+                      <option value="Media" selected>Media</option>
+                      <option value="Baja">Baja</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                    + Programar Recordatorio
+                  </button>
+                </form>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-base">Lista de Recordatorios</h3>
+                  <button onclick="sendTestNotification()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition">Probar Notificación</button>
+                </div>
+                <div id="reminders-list" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LÓGICA DE APLICACIÓN (AUTH, LOCALSTORAGE, CRM, FINANZAS)  -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'finanzaflow_crm_data_v1';
+    const THEME_KEY = 'finanzaflow_theme';
+    const AUTH_ACCOUNT_KEY = 'finanzaflow_auth_account_v1';
+    const AUTH_SESSION_KEY = 'finanzaflow_auth_session_v1';
+
+    let state = {
+      sales: [],
+      expenses: [],
+      personalMovements: [],
+      clients: [],
+      cards: [],
+      reminders: [],
+      recurringPayments: []
+    };
+
+    let currentView = 'dashboard';
+    let calendarDate = new Date();
+    let selectedCalendarDay = formatDateISO(new Date());
+    let monthlyChartInstance = null;
+    let doughnutChartInstance = null;
+    let incomeMethodChartInstance = null;
+    let expenseMethodChartInstance = null;
+    let expenseConceptChartInstance = null;
+    let analysisChartInstance = null;
+    let authRegisterMode = false;
+
+    // =========================================================
+    // AUTENTICACIÓN PROFESIONAL LOCAL
+    // =========================================================
+    async function hashPassword(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    async function ensureDefaultAccount() {
+      if (!localStorage.getItem(AUTH_ACCOUNT_KEY)) {
+        const defaultAccount = {
+          name: 'Brandon Rodríguez',
+          email: 'admin@finanzaflow.local',
+          passwordHash: await hashPassword('123456')
+        };
+        localStorage.setItem(AUTH_ACCOUNT_KEY, JSON.stringify(defaultAccount));
+      }
+    }
+
+    function getActiveSession() {
+      const localSess = localStorage.getItem(AUTH_SESSION_KEY);
+      if (localSess) {
+        try { return JSON.parse(localSess); } catch (e) {}
+      }
+      const tempSess = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (tempSess) {
+        try { return JSON.parse(tempSess); } catch (e) {}
+      }
+      return null;
+    }
+
+    function switchAuthMode() {
+      authRegisterMode = !authRegisterMode;
+      const nameGroup = document.getElementById('auth-name-group');
+      const heading = document.getElementById('auth-heading');
+      const badge = document.getElementById('auth-mode-badge');
+      const submitText = document.querySelector('#auth-submit-btn span');
+      const toggleBtn = document.getElementById('auth-toggle-mode-btn');
+
+      if (authRegisterMode) {
+        nameGroup.classList.remove('hidden');
+        heading.textContent = 'Configurar Cuenta';
+        badge.textContent = 'Nuevo Perfil Local';
+        submitText.textContent = 'Guardar y Entrar';
+        toggleBtn.textContent = 'Volver a iniciar sesión';
+      } else {
+        nameGroup.classList.add('hidden');
+        heading.textContent = 'Iniciar Sesión';
+        badge.textContent = 'Acceso al Sistema';
+        submitText.textContent = 'Entrar al Panel';
+        toggleBtn.textContent = 'Configurar nueva cuenta';
+      }
+      lucide.createIcons();
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('auth-password');
+      const icon = document.getElementById('auth-eye-icon');
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+      lucide.createIcons();
+    }
+
+    function fillDemoCredentials() {
+      authRegisterMode = false;
+      document.getElementById('auth-name-group').classList.add('hidden');
+      document.getElementById('auth-heading').textContent = 'Iniciar Sesión';
+      document.getElementById('auth-mode-badge').textContent = 'Acceso al Sistema';
+      document.querySelector('#auth-submit-btn span').textContent = 'Entrar al Panel';
+      document.getElementById('auth-toggle-mode-btn').textContent = 'Configurar nueva cuenta';
+      document.getElementById('auth-email').value = 'admin@finanzaflow.local';
+      document.getElementById('auth-password').value = '123456';
+      showToast('Credenciales demo cargadas', 'info');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      await ensureDefaultAccount();
+
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const remember = document.getElementById('auth-remember').checked;
+      const customName = document.getElementById('auth-name').value.trim();
+
+      if (password.length < 4) {
+        showToast('La contraseña debe tener al menos 4 caracteres.', 'warning');
+        return;
+      }
+
+      const passHash = await hashPassword(password);
+      let account = JSON.parse(localStorage.getItem(AUTH_ACCOUNT_KEY));
+
+      if (authRegisterMode) {
+        account = {
+          name: customName || email.split('@')[0],
+          email,
+          passwordHash: passHash
+        };
+        localStorage.setItem(AUTH_ACCOUNT_KEY, JSON.stringify(account));
+        showToast('Cuenta configurada correctamente', 'success');
+      } else {
+        if (email !== account.email.toLowerCase() || passHash !== account.passwordHash) {
+          showToast('Correo o contraseña incorrectos. Prueba con las credenciales demo.', 'error');
+          return;
+        }
+      }
+
+      const sessionData = {
+        name: account.name,
+        email: account.email,
+        loginAt: new Date().toISOString()
+      };
+
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      if (remember) {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
+      } else {
+        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
+      }
+
+      enterWorkspace(sessionData);
+      showToast(`Bienvenido, ${sessionData.name}`, 'success');
+    }
+
+    function logoutUser() {
+      showConfirm('Cerrar sesión', '¿Deseas cerrar tu sesión actual en este navegador?', () => {
+        localStorage.removeItem(AUTH_SESSION_KEY);
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('auth-password').value = '';
+        lucide.createIcons();
+        showToast('Sesión cerrada', 'info');
+      });
+    }
+
+    function enterWorkspace(session) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const displayName = session?.name || 'Usuario';
+      const displayEmail = session?.email || 'admin@finanzaflow.local';
+      document.getElementById('user-display-name').textContent = displayName;
+      document.getElementById('user-display-email').textContent = displayEmail;
+      document.getElementById('user-avatar').textContent = displayName.charAt(0).toUpperCase();
+
+      loadState();
+      navigate('dashboard');
+    }
+
+    // =========================================================
+    // UTILIDADES DE FECHA, MONEDA Y UI
+    // =========================================================
+    function formatDateISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatCurrency(num) {
+      return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(num) || 0);
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-indigo-600 text-white',
+        warning: 'bg-amber-500 text-slate-950'
+      };
+      toast.className = `${colors[type] || colors.info} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 fade-in`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirm-cancel');
+      const okBtn = document.getElementById('confirm-ok');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Error al guardar en localStorage: espacio insuficiente.', 'error');
+      }
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = {
+            sales: parsed.sales || [],
+            expenses: parsed.expenses || [],
+            personalMovements: parsed.personalMovements || [],
+            clients: parsed.clients || [],
+            cards: parsed.cards || [],
+            reminders: parsed.reminders || [],
+            recurringPayments: parsed.recurringPayments || []
+          };
+          return;
+        } catch (e) {
+          console.error('Error parseando estado local', e);
+        }
+      }
+      seedDemoData();
+    }
+
+    function seedDemoData() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const prevM = String(today.getMonth() === 0 ? 12 : today.getMonth()).padStart(2, '0');
+      const prevY = today.getMonth() === 0 ? y - 1 : y;
+      const todayStr = formatDateISO(today);
+
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      const tomorrowStr = formatDateISO(tomorrow);
+
+      const dueSoonDay = Math.min(28, today.getDate() + 2);
+      const cutoffSoonDay = Math.min(28, today.getDate() + 1);
+
+      state = {
+        clients: [
+          { id: 'c1', name: 'Sofía Ramírez', phone: '+52 722 458 9012', email: 'sofia@estudioarte.mx', notes: 'Estudio de Arquitectura — Cliente recurrente' },
+          { id: 'c2', name: 'Grupo Logístico Atlas', phone: '+52 55 8912 3340', email: 'compras@atlaslogistica.com', notes: 'Facturación mensual, pago por transferencia' },
+          { id: 'c3', name: 'Alejandro Torres', phone: '+52 722 301 7744', email: 'atorres@techretail.io', notes: 'Tienda e-commerce' }
+        ],
+        cards: [
+          { id: 'card1', name: 'BBVA Oro Empresarial', limit: 45000, used: 33200, cutoffDay: cutoffSoonDay, dueDay: 18 },
+          { id: 'card2', name: 'Nu Crédito Digital', limit: 18000, used: 4200, cutoffDay: 24, dueDay: dueSoonDay }
+        ],
+        sales: [
+          { id: 's1', client: 'Grupo Logístico Atlas', product: 'Consultoría ERP & Automatización', price: 18500, cost: 4200, method: 'Transferencia', date: `${y}-${m}-04` },
+          { id: 's2', client: 'Sofía Ramírez', product: 'Campaña Branding + Sitio Web', price: 12000, cost: 2800, method: 'Tarjeta de Crédito', date: `${y}-${m}-10` },
+          { id: 's3', client: 'Alejandro Torres', product: 'Mantenimiento Mensual E-commerce', price: 6500, cost: 1100, method: 'Transferencia', date: todayStr },
+          { id: 's4', client: 'Sofía Ramírez', product: 'Auditoría SEO Técnico', price: 8400, cost: 1500, method: 'Efectivo', date: `${prevY}-${prevM}-18` }
+        ],
+        expenses: [
+          { id: 'e1', concept: 'Servidor Cloud & Dominios', category: 'Operativos', amount: 1850, method: 'card:card2', methodLabel: 'TDC: Nu Crédito Digital', date: `${y}-${m}-05` },
+          { id: 'e2', concept: 'Pauta Publicitaria Meta Ads', category: 'Marketing', amount: 4500, method: 'card:card1', methodLabel: 'TDC: BBVA Oro Empresarial', date: `${y}-${m}-12` },
+          { id: 'e3', concept: 'Licencias Software Diseño', category: 'Insumos', amount: 1200, method: 'Transferencia', methodLabel: 'Transferencia', date: todayStr },
+          { id: 'e4', concept: 'Internet Fibra Óptica Oficina', category: 'Servicios', amount: 890, method: 'Efectivo', methodLabel: 'Efectivo', date: `${prevY}-${prevM}-15` }
+        ],
+        personalMovements: [
+          { id: 'p1', type: 'income', category: 'Sueldo / Nómina', concept: 'Nómina Quincenal Personal', amount: 16000, method: 'Transferencia', methodLabel: 'Transferencia', date: `${y}-${m}-01`, notes: 'Cuenta personal principal' },
+          { id: 'p2', type: 'expense', category: 'Vivienda', concept: 'Renta Departamento Personal', amount: 6800, method: 'Transferencia', methodLabel: 'Transferencia', date: `${y}-${m}-03`, notes: 'Pago mensual' },
+          { id: 'p3', type: 'expense', category: 'Alimentación', concept: 'Despensa y Frutas de la Semana', amount: 2150, method: 'Tarjeta de Débito', methodLabel: 'Tarjeta de Débito', date: todayStr, notes: 'Supermercado local' },
+          { id: 'p4', type: 'income', category: 'Inversión / Rendimientos', concept: 'Rendimientos Ahorro Personal', amount: 950, method: 'Transferencia', methodLabel: 'Transferencia', date: `${prevY}-${prevM}-20`, notes: 'Intereses mensuales' }
+        ],
+        reminders: [
+          { id: 'r1', title: 'Enviar cotización renovación a Grupo Atlas', date: todayStr, time: '11:30', priority: 'Alta', completed: false },
+          { id: 'r2', title: 'Revisar declaración mensual de impuestos', date: tomorrowStr, time: '10:00', priority: 'Media', completed: false },
+          { id: 'r3', title: 'Confirmar entrega de activos a Sofía Ramírez', date: `${y}-${m}-25`, time: '16:00', priority: 'Baja', completed: true }
+        ]
+      };
+      state.recurringPayments = state.recurringPayments || [];
+      saveState();
+    }
+
+    function loadDemoDataConfirm() {
+      toggleDropdown('data-dropdown');
+      showConfirm('Cargar datos de ejemplo', 'Esto reemplazará tus registros actuales por datos de demostración. ¿Deseas continuar?', () => {
+        seedDemoData();
+        refreshAll();
+        showToast('Datos de ejemplo cargados correctamente', 'success');
+      });
+    }
+
+    function clearAllDataConfirm() {
+      toggleDropdown('data-dropdown');
+      showConfirm('Borrar todos los datos', 'Se eliminarán permanentemente todas las ventas, gastos, finanzas personales, clientes, tarjetas y recordatorios locales.', () => {
+        state = { sales: [], expenses: [], personalMovements: [], clients: [], cards: [], reminders: [], recurringPayments: [] };
+        saveState();
+        refreshAll();
+        showToast('Todos los datos locales han sido eliminados', 'warning');
+      });
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      if (currentView === 'dashboard') renderCharts();
+      if (currentView === 'analysis') renderAnalysis();
+    }
+
+    function navigate(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.remove('hidden');
+
+      const titles = {
+        dashboard: 'Dashboard General',
+        sales: 'Ventas y Ganancias',
+        expenses: 'Control de Gastos',
+        personal: 'Finanzas Personales (Entradas y Gastos)',
+        clients: 'Clientes (CRM)',
+        cards: 'Tarjetas de Crédito',
+        calendar: 'Calendario, Recordatorios y Alertas',
+        analysis: 'Análisis y Pagos Recurrentes'
+      };
+      document.getElementById('page-title').textContent = titles[view] || 'FinanzaFlow';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === view) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+
+      refreshAll();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    function toggleDropdown(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+    }
+
+    // =========================================================
+    // MÓDULO 2: VENTAS CON COSTO Y GANANCIA
+    // =========================================================
+    function updateSalePreview() {
+      const price = parseFloat(document.getElementById('sale-price').value) || 0;
+      const cost = parseFloat(document.getElementById('sale-cost').value) || 0;
+      const profit = price - cost;
+      const margin = price > 0 ? ((profit / price) * 100).toFixed(1) : 0;
+
+      const profitEl = document.getElementById('sale-preview-profit');
+      const marginEl = document.getElementById('sale-preview-margin');
+      profitEl.textContent = formatCurrency(profit);
+      marginEl.textContent = `${margin}%`;
+
+      if (profit < 0) {
+        profitEl.classList.replace('text-emerald-700', 'text-rose-600');
+        profitEl.classList.replace('dark:text-emerald-300', 'dark:text-rose-400');
+      } else {
+        profitEl.classList.replace('text-rose-600', 'text-emerald-700');
+        profitEl.classList.replace('dark:text-rose-400', 'dark:text-emerald-300');
+      }
+    }
+
+    function handleAddSale(e) {
+      e.preventDefault();
+      const clientName = document.getElementById('sale-client').value.trim();
+      const product = document.getElementById('sale-product').value.trim();
+      const price = parseFloat(document.getElementById('sale-price').value) || 0;
+      const cost = parseFloat(document.getElementById('sale-cost').value) || 0;
+      const method = document.getElementById('sale-payment').value;
+      const date = document.getElementById('sale-date').value;
+
+      if (clientName && !state.clients.some(c => c.name.toLowerCase() === clientName.toLowerCase())) {
+        state.clients.push({
+          id: generateId(),
+          name: clientName,
+          phone: '',
+          email: '',
+          notes: 'Agregado automáticamente desde Ventas'
+        });
+      }
+
+      state.sales.unshift({
+        id: generateId(),
+        client: clientName,
+        product,
+        price,
+        cost,
+        method,
+        date
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById('sale-date').value = formatDateISO(new Date());
+      updateSalePreview();
+      refreshAll();
+      showToast(`Venta registrada (+${formatCurrency(price - cost)} ganancia)`, 'success');
+    }
+
+    function deleteSale(id) {
+      showConfirm('Eliminar venta', '¿Deseas eliminar este registro de venta?', () => {
+        state.sales = state.sales.filter(s => s.id !== id);
+        saveState();
+        refreshAll();
+        showToast('Venta eliminada', 'info');
+      });
+    }
+
+    function renderSales() {
+      const search = (document.getElementById('sales-search')?.value || '').toLowerCase();
+      const methodFilter = document.getElementById('sales-filter-method')?.value || '';
+
+      const filtered = state.sales
+        .filter(s => {
+          const matchesText = s.client.toLowerCase().includes(search) || s.product.toLowerCase().includes(search);
+          const matchesMethod = !methodFilter || s.method === methodFilter;
+          return matchesText && matchesMethod;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById('sales-table-body');
+      let sumRev = 0, sumCost = 0, sumProfit = 0;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">No hay ventas registradas con estos filtros.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(s => {
+          const profit = s.price - s.cost;
+          const margin = s.price > 0 ? ((profit / s.price) * 100).toFixed(0) : 0;
+          sumRev += s.price;
+          sumCost += s.cost;
+          sumProfit += profit;
+
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${s.date}</td>
+              <td class="py-3 px-3 font-medium text-slate-900 dark:text-white">${escapeHTML(s.client)}</td>
+              <td class="py-3 px-3 text-slate-600 dark:text-slate-300">${escapeHTML(s.product)}</td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(s.method)}</span></td>
+              <td class="py-3 px-3 text-right font-semibold">${formatCurrency(s.price)}</td>
+              <td class="py-3 px-3 text-right text-slate-500">${formatCurrency(s.cost)}</td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <span class="font-bold ${profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}">${formatCurrency(profit)}</span>
+                <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">${margin}%</span>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <button onclick="deleteSale('${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('sales-total-revenue').textContent = formatCurrency(sumRev);
+      document.getElementById('sales-total-cost').textContent = formatCurrency(sumCost);
+      document.getElementById('sales-total-profit').textContent = formatCurrency(sumProfit);
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // MÓDULO 3: GASTOS OPERATIVOS
+    // =========================================================
+    function populateExpensePaymentOptions() {
+      const select = document.getElementById('exp-payment-method');
+      if (!select) return;
+      let html = `
+        <option value="Transferencia">Transferencia Bancaria</option>
+        <option value="Efectivo">Efectivo</option>
+        <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+      `;
+      if (state.cards.length > 0) {
+        html += `<optgroup label="Tarjetas de Crédito (Suma al saldo usado)">`;
+        state.cards.forEach(c => {
+          html += `<option value="card:${c.id}">💳 TDC: ${escapeHTML(c.name)} (Disp: ${formatCurrency(c.limit - c.used)})</option>`;
+        });
+        html += `</optgroup>`;
+      }
+      select.innerHTML = html;
+    }
+
+    function handleAddExpense(e) {
+      e.preventDefault();
+      const concept = document.getElementById('exp-concept').value.trim();
+      const category = document.getElementById('exp-category').value;
+      const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
+      const date = document.getElementById('exp-date').value;
+      const method = document.getElementById('exp-payment-method').value;
+
+      let methodLabel = method;
+      if (method.startsWith('card:')) {
+        const cardId = method.split(':')[1];
+        const card = state.cards.find(c => c.id === cardId);
+        if (card) {
+          card.used = Number(card.used) + amount;
+          methodLabel = `TDC: ${card.name}`;
+        }
+      }
+
+      state.expenses.unshift({
+        id: generateId(),
+        concept,
+        category,
+        amount,
+        method,
+        methodLabel,
+        date
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById('exp-date').value = formatDateISO(new Date());
+      refreshAll();
+      showToast('Gasto registrado correctamente', 'success');
+    }
+
+    function deleteExpense(id) {
+      showConfirm('Eliminar gasto', '¿Deseas eliminar este gasto? Si fue cargado a una tarjeta de crédito, se revertirá el saldo.', () => {
+        const exp = state.expenses.find(x => x.id === id);
+        if (exp && exp.method && exp.method.startsWith('card:')) {
+          const cardId = exp.method.split(':')[1];
+          const card = state.cards.find(c => c.id === cardId);
+          if (card) {
+            card.used = Math.max(0, Number(card.used) - Number(exp.amount));
+          }
+        }
+        state.expenses = state.expenses.filter(x => x.id !== id);
+        saveState();
+        refreshAll();
+        showToast('Gasto eliminado', 'info');
+      });
+    }
+
+    function renderExpenses() {
+      const catFilter = document.getElementById('exp-filter-cat')?.value || '';
+      const monthFilter = document.getElementById('exp-filter-month')?.value || '';
+
+      const filtered = state.expenses
+        .filter(e => {
+          const matchCat = !catFilter || e.category === catFilter;
+          const matchMonth = !monthFilter || e.date.startsWith(monthFilter);
+          return matchCat && matchMonth;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById('expenses-table-body');
+      let sum = 0;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">No hay gastos registrados con estos filtros.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(e => {
+          sum += Number(e.amount);
+          const isCard = e.method && e.method.startsWith('card:');
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${e.date}</td>
+              <td class="py-3 px-3 font-medium text-slate-900 dark:text-white">${escapeHTML(e.concept)}</td>
+              <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">${escapeHTML(e.category)}</span></td>
+              <td class="py-3 px-3 text-xs">
+                <span class="px-2 py-0.5 rounded-lg ${isCard ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-semibold' : 'text-slate-600 dark:text-slate-300'}">
+                  ${escapeHTML(e.methodLabel || e.method)}
+                </span>
+              </td>
+              <td class="py-3 px-3 text-right font-bold text-rose-600 dark:text-rose-400">${formatCurrency(e.amount)}</td>
+              <td class="py-3 px-3 text-center">
+                <button onclick="deleteExpense('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('expenses-total-amount').textContent = formatCurrency(sum);
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // MÓDULO 3B: FINANZAS PERSONALES (ENTRADAS Y GASTOS SEPARADOS)
+    // =========================================================
+    const PERSONAL_CATEGORIES = {
+      income: ['Sueldo / Nómina', 'Freelance Personal', 'Inversión / Rendimientos', 'Reembolso', 'Otras Entradas'],
+      expense: ['Vivienda', 'Alimentación', 'Transporte', 'Salud', 'Educación', 'Entretenimiento', 'Hogar', 'Suscripciones', 'Otros']
+    };
+
+    function updatePersonalCategoryOptions() {
+      const typeSelect = document.getElementById('per-type');
+      const catSelect = document.getElementById('per-category');
+      if (!typeSelect || !catSelect) return;
+      const cats = PERSONAL_CATEGORIES[typeSelect.value] || PERSONAL_CATEGORIES.expense;
+      catSelect.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+    }
+
+    function populatePersonalPaymentOptions() {
+      const select = document.getElementById('per-payment-method');
+      if (!select) return;
+      let html = `
+        <option value="Transferencia">Transferencia Bancaria</option>
+        <option value="Efectivo">Efectivo</option>
+        <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+      `;
+      if (state.cards.length > 0) {
+        html += `<optgroup label="Tarjetas de Crédito (Actualiza saldo usado si es gasto)">`;
+        state.cards.forEach(c => {
+          html += `<option value="card:${c.id}">💳 TDC: ${escapeHTML(c.name)} (Disp: ${formatCurrency(c.limit - c.used)})</option>`;
+        });
+        html += `</optgroup>`;
+      }
+      select.innerHTML = html;
+    }
+
+    function handleAddPersonalMovement(e) {
+      e.preventDefault();
+      const type = document.getElementById('per-type').value;
+      const category = document.getElementById('per-category').value;
+      const concept = document.getElementById('per-concept').value.trim();
+      const amount = parseFloat(document.getElementById('per-amount').value) || 0;
+      const date = document.getElementById('per-date').value;
+      const method = document.getElementById('per-payment-method').value;
+      const notes = document.getElementById('per-notes').value.trim();
+
+      let methodLabel = method;
+      if (method.startsWith('card:')) {
+        const cardId = method.split(':')[1];
+        const card = state.cards.find(c => c.id === cardId);
+        if (card) {
+          methodLabel = `TDC: ${card.name}`;
+          if (type === 'expense') {
+            card.used = Number(card.used) + amount;
+          }
+        }
+      }
+
+      state.personalMovements.unshift({
+        id: generateId(),
+        type,
+        category,
+        concept,
+        amount,
+        method,
+        methodLabel,
+        date,
+        notes
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById('per-date').value = formatDateISO(new Date());
+      updatePersonalCategoryOptions();
+      refreshAll();
+      showToast(type === 'income' ? 'Entrada personal registrada' : 'Gasto personal registrado', 'success');
+    }
+
+    function deletePersonalMovement(id) {
+      showConfirm('Eliminar movimiento personal', '¿Deseas eliminar este registro personal?', () => {
+        const mov = state.personalMovements.find(m => m.id === id);
+        if (mov && mov.type === 'expense' && mov.method && mov.method.startsWith('card:')) {
+          const cardId = mov.method.split(':')[1];
+          const card = state.cards.find(c => c.id === cardId);
+          if (card) {
+            card.used = Math.max(0, Number(card.used) - Number(mov.amount));
+          }
+        }
+        state.personalMovements = state.personalMovements.filter(m => m.id !== id);
+        saveState();
+        refreshAll();
+        showToast('Movimiento personal eliminado', 'info');
+      });
+    }
+
+    function renderPersonalMovements() {
+      const movements = state.personalMovements || [];
+      const totalIncome = movements.filter(m => m.type === 'income').reduce((acc, m) => acc + Number(m.amount), 0);
+      const totalExpense = movements.filter(m => m.type === 'expense').reduce((acc, m) => acc + Number(m.amount), 0);
+      const netBalance = totalIncome - totalExpense;
+      const savingsRate = totalIncome > 0 ? Math.round((netBalance / totalIncome) * 100) : 0;
+
+      const incCount = movements.filter(m => m.type === 'income').length;
+      const expCount = movements.filter(m => m.type === 'expense').length;
+
+      const incEl = document.getElementById('personal-kpi-income');
+      if (incEl) {
+        incEl.textContent = formatCurrency(totalIncome);
+        document.getElementById('personal-kpi-income-sub').textContent = `${incCount} entradas registradas`;
+        document.getElementById('personal-kpi-expenses').textContent = formatCurrency(totalExpense);
+        document.getElementById('personal-kpi-expenses-sub').textContent = `${expCount} gastos registrados`;
+        const balEl = document.getElementById('personal-kpi-balance');
+        balEl.textContent = formatCurrency(netBalance);
+        balEl.className = `text-2xl font-extrabold ${netBalance >= 0 ? 'text-violet-600 dark:text-violet-400' : 'text-rose-600 dark:text-rose-400'}`;
+        document.getElementById('personal-kpi-savings').textContent = `${savingsRate}%`;
+      }
+
+      const search = (document.getElementById('per-search')?.value || '').toLowerCase();
+      const typeFilter = document.getElementById('per-filter-type')?.value || '';
+      const monthFilter = document.getElementById('per-filter-month')?.value || '';
+
+      const filtered = movements
+        .filter(m => {
+          const matchText = m.concept.toLowerCase().includes(search) || (m.notes && m.notes.toLowerCase().includes(search));
+          const matchType = !typeFilter || m.type === typeFilter;
+          const matchMonth = !monthFilter || m.date.startsWith(monthFilter);
+          return matchText && matchType && matchMonth;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById('personal-table-body');
+      if (!tbody) return;
+
+      let filteredNet = 0;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No hay movimientos personales con estos filtros.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(m => {
+          const isIncome = m.type === 'income';
+          filteredNet += isIncome ? Number(m.amount) : -Number(m.amount);
+
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${m.date}</td>
+              <td class="py-3 px-3">
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${isIncome ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300'}">
+                  ${isIncome ? 'Entrada (+)' : 'Gasto (-)'}
+                </span>
+              </td>
+              <td class="py-3 px-3">
+                <div class="font-medium text-slate-900 dark:text-white">${escapeHTML(m.concept)}</div>
+                ${m.notes ? `<div class="text-[11px] text-slate-400">${escapeHTML(m.notes)}</div>` : ''}
+              </td>
+              <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300">${escapeHTML(m.category)}</span></td>
+              <td class="py-3 px-3 text-xs text-slate-600 dark:text-slate-300">${escapeHTML(m.methodLabel || m.method)}</td>
+              <td class="py-3 px-3 text-right font-bold ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                ${isIncome ? '+' : '-'}${formatCurrency(m.amount)}
+              </td>
+              <td class="py-3 px-3 text-center">
+                <button onclick="deletePersonalMovement('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('personal-total-filtered').textContent = formatCurrency(filteredNet);
+      lucide.createIcons();
+    }
+
+    function exportPersonalCSV() {
+      let csv = 'Fecha,Tipo,Categoria,Concepto,Metodo,Monto,Signo_Monto,Notas\n';
+      (state.personalMovements || []).forEach(m => {
+        const isIncome = m.type === 'income';
+        const signed = isIncome ? Number(m.amount) : -Number(m.amount);
+        csv += `${m.date},"${isIncome ? 'Entrada Personal' : 'Gasto Personal'}","${m.category}","${m.concept.replace(/"/g, '""')}","${(m.methodLabel || m.method).replace(/"/g, '""')}",${m.amount},${signed},"${(m.notes || '').replace(/"/g, '""')}"
+`;
+      });
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinanzaFlow_Personal_${formatDateISO(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV de Finanzas Personales exportado', 'success');
+    }
+
+    // =========================================================
+    // MÓDULO 4: CLIENTES (CRM)
+    // =========================================================
+    function handleAddClient(e) {
+      e.preventDefault();
+      const name = document.getElementById('cli-name').value.trim();
+      const phone = document.getElementById('cli-phone').value.trim();
+      const email = document.getElementById('cli-email').value.trim();
+      const notes = document.getElementById('cli-notes').value.trim();
+
+      state.clients.unshift({
+        id: generateId(),
+        name,
+        phone,
+        email,
+        notes
+      });
+
+      saveState();
+      e.target.reset();
+      refreshAll();
+      showToast('Cliente guardado en el directorio CRM', 'success');
+    }
+
+    function deleteClient(id) {
+      showConfirm('Eliminar cliente', '¿Eliminar este cliente del directorio? Sus ventas pasadas permanecerán en el historial.', () => {
+        state.clients = state.clients.filter(c => c.id !== id);
+        document.getElementById('client-detail-card').classList.add('hidden');
+        saveState();
+        refreshAll();
+        showToast('Cliente eliminado', 'info');
+      });
+    }
+
+    function showClientDetail(id) {
+      const client = state.clients.find(c => c.id === id);
+      if (!client) return;
+
+      const clientSales = state.sales.filter(s => s.client.toLowerCase() === client.name.toLowerCase());
+      const revenue = clientSales.reduce((acc, s) => acc + Number(s.price), 0);
+      const profit = clientSales.reduce((acc, s) => acc + (Number(s.price) - Number(s.cost)), 0);
+
+      document.getElementById('detail-cli-name').textContent = client.name;
+      document.getElementById('detail-cli-meta').textContent = [client.phone, client.email, client.notes].filter(Boolean).join(' • ') || 'Sin datos de contacto adicionales';
+      document.getElementById('detail-cli-count').textContent = clientSales.length;
+      document.getElementById('detail-cli-revenue').textContent = formatCurrency(revenue);
+      document.getElementById('detail-cli-profit').textContent = formatCurrency(profit);
+
+      const listEl = document.getElementById('detail-cli-sales');
+      if (clientSales.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-3">Este cliente aún no tiene ventas registradas.</p>`;
+      } else {
+        listEl.innerHTML = clientSales.map(s => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs">
+            <div>
+              <span class="font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(s.product)}</span>
+              <span class="block text-[11px] text-slate-400">${s.date} • ${escapeHTML(s.method)}</span>
+            </div>
+            <div class="text-right">
+              <span class="font-bold block">${formatCurrency(s.price)}</span>
+              <span class="text-[11px] text-emerald-600 dark:text-emerald-400">Ganancia: ${formatCurrency(s.price - s.cost)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const card = document.getElementById('client-detail-card');
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderClients() {
+      const datalist = document.getElementById('clients-datalist');
+      if (datalist) {
+        datalist.innerHTML = state.clients.map(c => `<option value="${escapeHTML(c.name)}">`).join('');
+      }
+
+      const search = (document.getElementById('client-search')?.value || '').toLowerCase();
+      const filtered = state.clients.filter(c =>
+        c.name.toLowerCase().includes(search) || (c.notes && c.notes.toLowerCase().includes(search))
+      );
+
+      const grid = document.getElementById('clients-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">No se encontraron clientes.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const sales = state.sales.filter(s => s.client.toLowerCase() === c.name.toLowerCase());
+        const totalSpent = sales.reduce((acc, s) => acc + Number(s.price), 0);
+        const totalProfit = sales.reduce((acc, s) => acc + (Number(s.price) - Number(s.cost)), 0);
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 hover:border-indigo-400 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center shrink-0">
+                    ${escapeHTML(c.name.charAt(0).toUpperCase())}
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-tight">${escapeHTML(c.name)}</h4>
+                    <span class="text-[11px] text-slate-500">${sales.length} operaciones</span>
+                  </div>
+                </div>
+                <button onclick="deleteClient('${c.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="mt-3 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                ${c.phone ? `<div class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHTML(c.phone)}</div>` : ''}
+                ${c.email ? `<div class="flex items-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHTML(c.email)}</div>` : ''}
+                ${c.notes ? `<p class="text-[11px] text-slate-400 line-clamp-1 pt-0.5">${escapeHTML(c.notes)}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] uppercase text-slate-400 block">Generado / Ganancia</span>
+                <span class="text-xs font-bold">${formatCurrency(totalSpent)}</span>
+                <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 ml-1">(+${formatCurrency(totalProfit)})</span>
+              </div>
+              <button onclick="showClientDetail('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 transition">
+                Ver Ficha
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // MÓDULO 5: TARJETAS DE CRÉDITO
+    // =========================================================
+    function handleAddCard(e) {
+      e.preventDefault();
+      const name = document.getElementById('card-name').value.trim();
+      const limit = parseFloat(document.getElementById('card-limit').value) || 0;
+      const used = parseFloat(document.getElementById('card-used').value) || 0;
+      const cutoffDay = parseInt(document.getElementById('card-cutoff').value, 10);
+      const dueDay = parseInt(document.getElementById('card-due').value, 10);
+
+      state.cards.push({
+        id: generateId(),
+        name,
+        limit,
+        used,
+        cutoffDay,
+        dueDay
+      });
+
+      saveState();
+      e.target.reset();
+      refreshAll();
+      showToast('Tarjeta de crédito agregada', 'success');
+    }
+
+    function deleteCard(id) {
+      showConfirm('Eliminar tarjeta', '¿Deseas eliminar esta tarjeta de crédito?', () => {
+        state.cards = state.cards.filter(c => c.id !== id);
+        saveState();
+        refreshAll();
+        showToast('Tarjeta eliminada', 'info');
+      });
+    }
+
+    function openPayCardModal(id) {
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      document.getElementById('pay-card-id').value = card.id;
+      document.getElementById('pay-card-subtitle').textContent = `${card.name} — Saldo actual usado: ${formatCurrency(card.used)}`;
+      document.getElementById('pay-card-amount').value = card.used > 0 ? card.used : '';
+      document.getElementById('pay-card-modal').classList.remove('hidden');
+      document.getElementById('pay-card-modal').classList.add('flex');
+    }
+
+    function closePayCardModal() {
+      document.getElementById('pay-card-modal').classList.add('hidden');
+      document.getElementById('pay-card-modal').classList.remove('flex');
+    }
+
+    function handlePayCardSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('pay-card-id').value;
+      const amount = parseFloat(document.getElementById('pay-card-amount').value) || 0;
+      const createExp = document.getElementById('pay-card-create-expense').checked;
+
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+
+      card.used = Math.max(0, Number(card.used) - amount);
+
+      if (createExp) {
+        state.expenses.unshift({
+          id: generateId(),
+          concept: `Pago a TDC: ${card.name}`,
+          category: 'Otros',
+          amount,
+          method: 'Transferencia',
+          methodLabel: 'Transferencia (Pago TDC)',
+          date: formatDateISO(new Date())
+        });
+      }
+
+      saveState();
+      closePayCardModal();
+      refreshAll();
+      showToast(`Pago de ${formatCurrency(amount)} aplicado a ${card.name}`, 'success');
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      if (state.cards.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">No tienes tarjetas de crédito registradas. Agrega una arriba para monitorear su saldo y fechas de corte.</div>`;
+        return;
+      }
+
+      grid.innerHTML = state.cards.map(c => {
+        const pct = c.limit > 0 ? Math.min(100, Math.round((c.used / c.limit) * 100)) : 0;
+        const available = Math.max(0, c.limit - c.used);
+        const isHigh = pct >= 70;
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isHigh ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200/80 dark:border-slate-800'} p-6 shadow-xs flex flex-col justify-between gap-4 relative overflow-hidden">
+            ${isHigh ? `<div class="bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-bl-xl absolute top-0 right-0 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i> Uso > 70%</div>` : ''}
+
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 dark:from-indigo-600 dark:to-violet-700 text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="credit-card" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 dark:text-white">${escapeHTML(c.name)}</h3>
+                  <span class="text-xs text-slate-500">Corte día <strong>${c.cutoffDay}</strong> • Pago día <strong>${c.dueDay}</strong></span>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-500">Saldo Utilizado (<strong class="${isHigh ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'}">${pct}%</strong>)</span>
+                  <span class="font-bold text-slate-900 dark:text-white">${formatCurrency(c.used)}</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500 ${pct >= 85 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-indigo-600'}" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-500 pt-1">
+                  <span>Disponible: <strong class="text-emerald-600 dark:text-emerald-400">${formatCurrency(available)}</strong></span>
+                  <span>Límite: ${formatCurrency(c.limit)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <button onclick="openPayCardModal('${c.id}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 transition">
+                Registrar Pago
+              </button>
+              <button onclick="deleteCard('${c.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Eliminar tarjeta">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // MÓDULO 6: CALENDARIO, RECORDATORIOS Y NOTIFICACIONES
+    // =========================================================
+    function handleAddReminder(e) {
+      e.preventDefault();
+      const title = document.getElementById('rem-title').value.trim();
+      const date = document.getElementById('rem-date').value;
+      const time = document.getElementById('rem-time').value;
+      const priority = document.getElementById('rem-priority').value;
+
+      state.reminders.push({
+        id: generateId(),
+        title,
+        date,
+        time,
+        priority,
+        completed: false
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById('rem-date').value = formatDateISO(new Date());
+      refreshAll();
+      showToast('Recordatorio programado', 'success');
+    }
+
+    function toggleReminderComplete(id) {
+      const rem = state.reminders.find(r => r.id === id);
+      if (rem) {
+        rem.completed = !rem.completed;
+        saveState();
+        refreshAll();
+      }
+    }
+
+    function deleteReminder(id) {
+      state.reminders = state.reminders.filter(r => r.id !== id);
+      saveState();
+      refreshAll();
+      showToast('Recordatorio eliminado', 'info');
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarDate.setMonth(calendarDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function resetCalendarToday() {
+      calendarDate = new Date();
+      selectedCalendarDay = formatDateISO(new Date());
+      renderCalendar();
+    }
+
+    function getEventsForDate(dateStr) {
+      const events = [];
+      const dayNum = parseInt(dateStr.split('-')[2], 10);
+
+      state.reminders.filter(r => r.date === dateStr).forEach(r => {
+        events.push({ type: 'reminder', label: `⏰ ${r.time} - ${r.title}`, completed: r.completed });
+      });
+
+      state.cards.forEach(c => {
+        if (Number(c.cutoffDay) === dayNum) {
+          events.push({ type: 'cutoff', label: `✂️ Corte TDC: ${c.name}` });
+        }
+        if (Number(c.dueDay) === dayNum) {
+          events.push({ type: 'due', label: `💳 Fecha Pago TDC: ${c.name}` });
+        }
+      });
+
+      state.sales.filter(s => s.date === dateStr).forEach(s => {
+        events.push({ type: 'sale', label: `💰 Venta: ${s.product} (${formatCurrency(s.price)})` });
+      });
+
+      state.expenses.filter(e => e.date === dateStr).forEach(e => {
+        events.push({ type: 'expense', label: `🧾 Gasto: ${e.concept} (-${formatCurrency(e.amount)})` });
+      });
+
+      (state.personalMovements || []).filter(m => m.date === dateStr).forEach(m => {
+        const isInc = m.type === 'income';
+        events.push({ type: 'personal', label: `👤 Personal (${isInc ? '+' : '-'}): ${m.concept} (${formatCurrency(m.amount)})` });
+      });
+
+      return events;
+    }
+
+    function renderCalendar() {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const monthName = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(calendarDate);
+      document.getElementById('calendar-month-title').textContent = monthName;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = formatDateISO(new Date());
+
+      const grid = document.getElementById('calendar-grid');
+      let html = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="h-14 sm:h-20 rounded-xl bg-slate-50/40 dark:bg-slate-800/20"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const events = getEventsForDate(dateStr);
+        const isToday = dateStr === todayStr;
+        const isSelected = dateStr === selectedCalendarDay;
+
+        const dots = events.slice(0, 4).map(ev => {
+          const color = ev.type === 'reminder' ? 'bg-indigo-500'
+                      : ev.type === 'cutoff' ? 'bg-amber-500'
+                      : ev.type === 'due' ? 'bg-rose-500'
+                      : ev.type === 'personal' ? 'bg-violet-500'
+                      : 'bg-emerald-500';
+          return `<span class="w-1.5 h-1.5 rounded-full ${color}"></span>`;
+        }).join('');
+
+        html += `
+          <button onclick="selectCalendarDay('${dateStr}')" class="h-14 sm:h-20 p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition ${
+            isSelected
+              ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/50 ring-2 ring-indigo-500/30'
+              : isToday
+              ? 'border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800/80'
+              : 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+          }">
+            <span class="text-xs font-bold ${isToday ? 'w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center' : 'text-slate-700 dark:text-slate-300'}">${d}</span>
+            <div class="flex flex-wrap gap-1">${dots}</div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+      renderSelectedDayDetail();
+    }
+
+    function selectCalendarDay(dateStr) {
+      selectedCalendarDay = dateStr;
+      renderCalendar();
+    }
+
+    function renderSelectedDayDetail() {
+      document.getElementById('selected-day-title').textContent = `Actividad del ${selectedCalendarDay}`;
+      const events = getEventsForDate(selectedCalendarDay);
+      const container = document.getElementById('selected-day-events');
+
+      if (events.length === 0) {
+        container.innerHTML = `<p class="text-slate-400">No hay eventos ni vencimientos programados para este día.</p>`;
+      } else {
+        container.innerHTML = events.map(ev => `
+          <div class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 font-medium ${ev.completed ? 'line-through opacity-60' : ''}">
+            ${escapeHTML(ev.label)}
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderReminders() {
+      const list = document.getElementById('reminders-list');
+      const sorted = [...state.reminders].sort((a, b) => a.completed - b.completed || a.date.localeCompare(b.date));
+
+      if (sorted.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Sin recordatorios creados.</p>`;
+        return;
+      }
+
+      list.innerHTML = sorted.map(r => {
+        const badgeColor = r.priority === 'Alta' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                         : r.priority === 'Media' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                         : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+        return `
+          <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-2.5 ${r.completed ? 'opacity-60 bg-slate-50 dark:bg-slate-800/30' : 'bg-white dark:bg-slate-900'}">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" ${r.completed ? 'checked' : ''} onchange="toggleReminderComplete('${r.id}')" class="mt-1 rounded text-indigo-600 cursor-pointer" />
+              <div>
+                <p class="text-xs font-semibold ${r.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHTML(r.title)}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[11px] text-slate-500">${r.date} • ${r.time}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${r.priority}</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="deleteReminder('${r.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function computeActiveAlerts() {
+      const alerts = [];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayStr = formatDateISO(today);
+
+      state.reminders.filter(r => !r.completed && r.date <= todayStr).forEach(r => {
+        const isOverdue = r.date < todayStr;
+        alerts.push({
+          type: isOverdue ? 'danger' : 'info',
+          title: isOverdue ? 'Recordatorio Vencido' : 'Recordatorio para Hoy',
+          desc: `${r.title} (${r.date} ${r.time})`
+        });
+      });
+
+      for (let offset = 0; offset <= 3; offset++) {
+        const checkDate = new Date(today);
+        checkDate.setDate(today.getDate() + offset);
+        const dayNum = checkDate.getDate();
+        const labelWhen = offset === 0 ? 'HOY' : offset === 1 ? 'mañana' : `en ${offset} días`;
+
+        state.cards.forEach(c => {
+          if (Number(c.cutoffDay) === dayNum) {
+            alerts.push({
+              type: 'warning',
+              title: `Corte de Tarjeta (${labelWhen})`,
+              desc: `${c.name} corta el día ${c.cutoffDay}. Saldo actual: ${formatCurrency(c.used)}`
+            });
+          }
+          if (Number(c.dueDay) === dayNum) {
+            alerts.push({
+              type: 'danger',
+              title: `Fecha Límite de Pago (${labelWhen})`,
+              desc: `Pagar ${c.name} antes del día ${c.dueDay}. Saldo: ${formatCurrency(c.used)}`
+            });
+          }
+        });
+      }
+
+      state.cards.forEach(c => {
+        const pct = c.limit > 0 ? Math.round((c.used / c.limit) * 100) : 0;
+        if (pct >= 70) {
+          alerts.push({
+            type: 'warning',
+            title: `Uso elevado de crédito (${pct}%)`,
+            desc: `${c.name} ha superado el 70% de su límite.`
+          });
+        }
+      });
+
+      return alerts;
+    }
+
+    function renderNotifications() {
+      const alerts = computeActiveAlerts();
+      const badge = document.getElementById('notif-badge');
+      const sideBadge = document.getElementById('sidebar-badge');
+      const list = document.getElementById('notif-list');
+
+      if (alerts.length > 0) {
+        badge.textContent = alerts.length;
+        badge.classList.remove('hidden');
+        sideBadge.textContent = alerts.length;
+        sideBadge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        sideBadge.classList.add('hidden');
+      }
+
+      if (alerts.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">¡Todo al día! No tienes alertas urgentes.</div>`;
+        return;
+      }
+
+      list.innerHTML = alerts.map(a => {
+        const dot = a.type === 'danger' ? 'bg-rose-500' : a.type === 'warning' ? 'bg-amber-500' : 'bg-indigo-500';
+        return `
+          <div class="p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition flex items-start gap-3">
+            <span class="w-2.5 h-2.5 rounded-full ${dot} mt-1 shrink-0"></span>
+            <div>
+              <p class="text-xs font-bold text-slate-900 dark:text-white">${escapeHTML(a.title)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(a.desc)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function requestBrowserNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Tu navegador no soporta notificaciones nativas.', 'warning');
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          showToast('Notificaciones del navegador activadas', 'success');
+          new Notification('FinanzaFlow CRM', { body: 'Las alertas financieras nativas están activas.' });
+        } else {
+          showToast('Permiso de notificaciones denegado por el navegador', 'warning');
+        }
+      });
+    }
+
+    function sendTestNotification() {
+      const alerts = computeActiveAlerts();
+      const bodyText = alerts.length > 0
+        ? `Tienes ${alerts.length} alerta(s) activa(s): ${alerts[0].title}`
+        : 'Sistema funcionando correctamente. Sin vencimientos urgentes.';
+
+      showToast(`🔔 Prueba: ${bodyText}`, 'info');
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Alerta de Prueba — FinanzaFlow', { body: bodyText });
+      }
+    }
+
+    // =========================================================
+    // MÓDULO 1: DASHBOARD Y GRÁFICOS (CHART.JS)
+    // =========================================================
+    function renderDailySummary() {
+      const dateInput = document.getElementById('daily-summary-date');
+      if (!dateInput) return;
+      const selectedDate = dateInput.value || formatDateISO(new Date());
+      const sales = state.sales.filter(item => item.date === selectedDate);
+      const expenses = state.expenses.filter(item => item.date === selectedDate);
+      const income = sales.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      const cost = sales.reduce((sum, item) => sum + Number(item.cost || 0), 0);
+      const expenseTotal = expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const profit = income - cost - expenseTotal;
+
+      document.getElementById('daily-income').textContent = formatCurrency(income);
+      document.getElementById('daily-cost').textContent = formatCurrency(cost);
+      document.getElementById('daily-expenses').textContent = formatCurrency(expenseTotal);
+      const profitEl = document.getElementById('daily-profit');
+      profitEl.textContent = formatCurrency(profit);
+      profitEl.className = `text-xl font-extrabold mt-1 ${profit >= 0 ? 'text-indigo-700 dark:text-indigo-300' : 'text-rose-700 dark:text-rose-300'}`;
+      document.getElementById('daily-sales-count').textContent = `${sales.length} ventas`;
+      document.getElementById('daily-expenses-count').textContent = `${expenses.length} gastos`;
+
+      const rows = [
+        ...sales.map(item => ({ type: 'Venta', concept: `${item.product} · ${item.client}`, amount: Number(item.price || 0), result: Number(item.price || 0) - Number(item.cost || 0), positive: true })),
+        ...expenses.map(item => ({ type: 'Gasto', concept: `${item.concept} · ${item.category}`, amount: Number(item.amount || 0), result: -Number(item.amount || 0), positive: false }))
+      ].sort((a, b) => b.type.localeCompare(a.type));
+      const tbody = document.getElementById('daily-movements-body');
+      tbody.innerHTML = rows.length ? rows.map(row => `
+        <tr>
+          <td class="py-2 px-2"><span class="font-semibold ${row.positive ? 'text-emerald-600' : 'text-rose-600'}">${row.type}</span></td>
+          <td class="py-2 px-2">${escapeHTML(row.concept)}</td>
+          <td class="py-2 px-2 text-right">${formatCurrency(row.amount)}</td>
+          <td class="py-2 px-2 text-right font-semibold ${row.result >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${row.result >= 0 ? '+' : ''}${formatCurrency(row.result)}</td>
+        </tr>`).join('') : '<tr><td colspan="4" class="py-5 text-center text-slate-400">No hay ventas ni gastos registrados para esta fecha.</td></tr>';
+    }
+
+    function renderDashboard() {
+      renderDailySummary();
+      const totalIncome = state.sales.reduce((acc, s) => acc + Number(s.price), 0);
+      const totalSalesCost = state.sales.reduce((acc, s) => acc + Number(s.cost), 0);
+      const totalExpenses = state.expenses.reduce((acc, e) => acc + Number(e.amount), 0);
+      const netProfit = totalIncome - totalSalesCost - totalExpenses;
+
+      const totalCardDebt = state.cards.reduce((acc, c) => acc + Number(c.used), 0);
+      const totalCardLimit = state.cards.reduce((acc, c) => acc + Number(c.limit), 0);
+      const cardUtilPct = totalCardLimit > 0 ? Math.round((totalCardDebt / totalCardLimit) * 100) : 0;
+
+      const pendingReminders = state.reminders.filter(r => !r.completed);
+
+      document.getElementById('kpi-income').textContent = formatCurrency(totalIncome);
+      document.getElementById('kpi-income-sub').textContent = `${state.sales.length} ventas registradas`;
+
+      document.getElementById('kpi-expenses').textContent = formatCurrency(totalExpenses);
+      document.getElementById('kpi-expenses-sub').textContent = `${state.expenses.length} gastos registrados`;
+
+      const netEl = document.getElementById('kpi-net-profit');
+      netEl.textContent = formatCurrency(netProfit);
+      netEl.className = `text-2xl font-extrabold ${netProfit >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+      document.getElementById('kpi-card-debt').textContent = formatCurrency(totalCardDebt);
+      document.getElementById('kpi-card-sub').textContent = `${cardUtilPct}% de línea total (${formatCurrency(totalCardLimit)})`;
+
+      document.getElementById('kpi-reminders').textContent = pendingReminders.length;
+      document.getElementById('kpi-reminders-sub').textContent = `${computeActiveAlerts().length} alertas activas`;
+
+      const upList = document.getElementById('dash-upcoming-list');
+      const topReminders = [...pendingReminders].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+      if (topReminders.length === 0) {
+        upList.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No hay recordatorios pendientes.</p>`;
+      } else {
+        upList.innerHTML = topReminders.map(r => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full ${r.priority === 'Alta' ? 'bg-rose-500' : 'bg-indigo-500'}"></span>
+              <div>
+                <p class="font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(r.title)}</p>
+                <span class="text-[11px] text-slate-400">${r.date} • ${r.time}</span>
+              </div>
+            </div>
+            <button onclick="toggleReminderComplete('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-[11px] font-medium">Listo</button>
+          </div>
+        `).join('');
+      }
+
+      const recentSalesEl = document.getElementById('dash-recent-sales');
+      const recentSales = [...state.sales].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+      if (recentSales.length === 0) {
+        recentSalesEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Aún no hay ventas registradas.</p>`;
+      } else {
+        recentSalesEl.innerHTML = recentSales.map(s => {
+          const profit = s.price - s.cost;
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs">
+              <div>
+                <p class="font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(s.product)}</p>
+                <span class="text-[11px] text-slate-400">${escapeHTML(s.client)} • ${s.date}</span>
+              </div>
+              <div class="text-right">
+                <span class="font-bold block">${formatCurrency(s.price)}</span>
+                <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">+${formatCurrency(profit)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.8)';
+
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = new Intl.DateTimeFormat('es-MX', { month: 'short' }).format(d);
+        months.push({ key, label: label.charAt(0).toUpperCase() + label.slice(1) });
+      }
+
+      const incomeSeries = months.map(m =>
+        state.sales.filter(s => s.date.startsWith(m.key)).reduce((acc, s) => acc + Number(s.price), 0)
+      );
+      const expenseSeries = months.map(m =>
+        state.expenses.filter(e => e.date.startsWith(m.key)).reduce((acc, e) => acc + Number(e.amount), 0)
+      );
+      const profitSeries = months.map((m, idx) => {
+        const costMonth = state.sales.filter(s => s.date.startsWith(m.key)).reduce((acc, s) => acc + Number(s.cost), 0);
+        return incomeSeries[idx] - costMonth - expenseSeries[idx];
+      });
+
+      const ctxBar = document.getElementById('monthlyChart');
+      if (ctxBar) {
+        if (monthlyChartInstance) monthlyChartInstance.destroy();
+        monthlyChartInstance = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+            labels: months.map(m => m.label),
+            datasets: [
+              { label: 'Ingresos', data: incomeSeries, backgroundColor: '#10b981', borderRadius: 6 },
+              { label: 'Gastos', data: expenseSeries, backgroundColor: '#f43f5e', borderRadius: 6 },
+              { label: 'Ganancia Neta', data: profitSeries, backgroundColor: '#6366f1', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: textColor, font: { family: 'Inter', size: 11 } } } },
+            scales: {
+              x: { ticks: { color: textColor }, grid: { display: false } },
+              y: { ticks: { color: textColor }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      const categories = ['Operativos', 'Insumos', 'Marketing', 'Servicios', 'Otros'];
+      const catTotals = categories.map(cat =>
+        state.expenses.filter(e => e.category === cat).reduce((acc, e) => acc + Number(e.amount), 0)
+      );
+
+      const ctxDoughnut = document.getElementById('expensesDoughnutChart');
+      if (ctxDoughnut) {
+        if (doughnutChartInstance) doughnutChartInstance.destroy();
+        const hasExpenses = catTotals.some(v => v > 0);
+        doughnutChartInstance = new Chart(ctxDoughnut, {
+          type: 'doughnut',
+          data: {
+            labels: hasExpenses ? categories : ['Sin gastos'],
+            datasets: [{
+              data: hasExpenses ? catTotals : [1],
+              backgroundColor: hasExpenses ? ['#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#94a3b8'] : ['#cbd5e1'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { family: 'Inter', size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // Gráfica independiente: ingresos agrupados por método de cobro.
+      const sumBy = (items, getLabel, getAmount) => {
+        const totals = new Map();
+        items.forEach(item => {
+          const label = String(getLabel(item) || 'Sin especificar').trim() || 'Sin especificar';
+          totals.set(label, (totals.get(label) || 0) + Number(getAmount(item) || 0));
+        });
+        return [...totals.entries()].sort((a, b) => b[1] - a[1]);
+      };
+
+      const buildPaymentChart = (canvasId, previousInstance, rows, emptyLabel) => {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return previousInstance;
+        if (previousInstance) previousInstance.destroy();
+
+        const hasData = rows.length > 0 && rows.some(row => row[1] > 0);
+        return new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: hasData ? rows.map(row => row[0]) : [emptyLabel],
+            datasets: [{
+              label: 'Importe',
+              data: hasData ? rows.map(row => row[1]) : [0],
+              backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#f43f5e', '#8b5cf6', '#64748b'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: context => formatCurrency(context.parsed.x || 0) } }
+            },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: textColor, callback: value => formatCurrency(value) }, grid: { color: gridColor } },
+              y: { ticks: { color: textColor }, grid: { display: false } }
+            }
+          }
+        });
+      };
+
+      incomeMethodChartInstance = buildPaymentChart(
+        'incomeMethodChart',
+        incomeMethodChartInstance,
+        sumBy(state.sales, sale => sale.method, sale => sale.price),
+        'Sin ingresos registrados'
+      );
+
+      expenseMethodChartInstance = buildPaymentChart(
+        'expenseMethodChart',
+        expenseMethodChartInstance,
+        sumBy(state.expenses, expense => expense.methodLabel || expense.method, expense => expense.amount),
+        'Sin gastos registrados'
+      );
+
+      // Cada concepto de gasto aparece por separado, sin agruparlo por categoría.
+      const conceptTotals = sumBy(
+        state.expenses,
+        expense => expense.concept || 'Sin concepto',
+        expense => expense.amount
+      );
+      const conceptCanvas = document.getElementById('expenseConceptChart');
+      if (conceptCanvas) {
+        if (expenseConceptChartInstance) expenseConceptChartInstance.destroy();
+        const hasConcepts = conceptTotals.length > 0 && conceptTotals.some(row => row[1] > 0);
+        expenseConceptChartInstance = new Chart(conceptCanvas, {
+          type: 'bar',
+          data: {
+            labels: hasConcepts ? conceptTotals.map(row => row[0]) : ['Sin gastos registrados'],
+            datasets: [{
+              label: 'Gasto por concepto',
+              data: hasConcepts ? conceptTotals.map(row => row[1]) : [0],
+              backgroundColor: '#f43f5e',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: context => formatCurrency(context.parsed.x || 0) } }
+            },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: textColor, callback: value => formatCurrency(value) }, grid: { color: gridColor } },
+              y: { ticks: { color: textColor }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // EXPORTAR E IMPORTAR RESPALDOS (JSON / CSV)
+    // =========================================================
+    function exportJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinanzaFlow_Respaldo_${formatDateISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado', 'success');
+    }
+
+    function exportCSV() {
+      let csv = 'Tipo,Fecha,Concepto_Producto,Cliente_Categoria,Metodo,Ingreso_Venta,Costo,Gasto_Monto,Ganancia_Neta\n';
+      state.sales.forEach(s => {
+        const profit = s.price - s.cost;
+        csv += `Venta,${s.date},"${s.product.replace(/"/g, '""')}","${s.client.replace(/"/g, '""')}","${s.method}",${s.price},${s.cost},0,${profit}
+`;
+      });
+      state.expenses.forEach(e => {
+        csv += `Gasto Negocio,${e.date},"${e.concept.replace(/"/g, '""')}","${e.category}","${e.methodLabel || e.method}",0,0,${e.amount},-${e.amount}
+`;
+      });
+      (state.personalMovements || []).forEach(m => {
+        const isInc = m.type === 'income';
+        csv += `${isInc ? 'Entrada Personal' : 'Gasto Personal'},${m.date},"${m.concept.replace(/"/g, '""')}","${m.category}","${m.methodLabel || m.method}",${isInc ? m.amount : 0},0,${isInc ? 0 : m.amount},${isInc ? m.amount : -m.amount}
+`;
+      });
+
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinanzaFlow_Movimientos_${formatDateISO(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Reporte CSV exportado correctamente', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            state = {
+              sales: Array.isArray(imported.sales) ? imported.sales : [],
+              expenses: Array.isArray(imported.expenses) ? imported.expenses : [],
+              personalMovements: Array.isArray(imported.personalMovements) ? imported.personalMovements : [],
+              clients: Array.isArray(imported.clients) ? imported.clients : [],
+              cards: Array.isArray(imported.cards) ? imported.cards : [],
+              reminders: Array.isArray(imported.reminders) ? imported.reminders : [],
+              recurringPayments: Array.isArray(imported.recurringPayments) ? imported.recurringPayments : []
+            };
+            saveState();
+            refreshAll();
+            showToast('Respaldo JSON restaurado con éxito', 'success');
+          } else {
+            throw new Error('Formato inválido');
+          }
+        } catch (err) {
+          showToast('El archivo JSON no tiene un formato válido.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // ANÁLISIS SEMANAL / MENSUAL Y PAGOS RECURRENTES
+    // =========================================================
+    function renderAnalysis() {
+      const period = document.getElementById('analysis-period')?.value || 'month';
+      const monthInput = document.getElementById('analysis-month');
+      if (!monthInput.value) monthInput.value = formatDateISO(new Date()).slice(0, 7);
+      const [year, month] = monthInput.value.split('-').map(Number);
+      const monthStart = new Date(year, month - 1, 1);
+      const monthEnd = new Date(year, month, 0);
+      let buckets = [];
+      if (period === 'month') {
+        const days = monthEnd.getDate();
+        for (let d = 1; d <= days; d++) {
+          const date = new Date(year, month - 1, d);
+          const key = formatDateISO(date);
+          buckets.push({ key, label: String(d), start: key, end: key });
+        }
+      } else {
+        const first = new Date(year, month - 1, 1);
+        const offset = (first.getDay() + 6) % 7;
+        let start = new Date(year, month - 1, 1 - offset);
+        let n = 1;
+        while (start <= monthEnd) {
+          const end = new Date(start); end.setDate(start.getDate() + 6);
+          const clippedStart = start < monthStart ? monthStart : start;
+          const clippedEnd = end > monthEnd ? monthEnd : end;
+          buckets.push({ key: `S${n}`, label: `Semana ${n}`, start: formatDateISO(clippedStart), end: formatDateISO(clippedEnd) });
+          start = new Date(start); start.setDate(start.getDate() + 7); n++;
+        }
+      }
+      const inRange = (date, b) => date >= b.start && date <= b.end;
+      const sales = buckets.map(b => state.sales.filter(x => inRange(x.date, b)));
+      const expenses = buckets.map(b => state.expenses.filter(x => inRange(x.date, b)));
+      const revenue = sales.map(rows => rows.reduce((a, x) => a + Number(x.price || 0), 0));
+      const costs = sales.map(rows => rows.reduce((a, x) => a + Number(x.cost || 0), 0));
+      const expenseTotals = expenses.map(rows => rows.reduce((a, x) => a + Number(x.amount || 0), 0));
+      const profit = revenue.map((v, i) => v - costs[i] - expenseTotals[i]);
+      const total = arr => arr.reduce((a, v) => a + v, 0);
+      document.getElementById('analysis-sales').textContent = formatCurrency(total(revenue));
+      document.getElementById('analysis-cost').textContent = formatCurrency(total(costs));
+      document.getElementById('analysis-expenses').textContent = formatCurrency(total(expenseTotals));
+      document.getElementById('analysis-profit').textContent = formatCurrency(total(profit));
+      document.getElementById('analysis-caption').textContent = period === 'month'
+        ? `Detalle diario de ${monthInput.value}. Ganancia neta = ventas − costo de ventas − gastos registrados.`
+        : `Resumen semanal dentro de ${monthInput.value}. Las semanas se agrupan de lunes a domingo.`;
+      const canvas = document.getElementById('analysisChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (analysisChartInstance) analysisChartInstance.destroy();
+      const dark = document.documentElement.classList.contains('dark');
+      const textColor = dark ? '#cbd5e1' : '#475569';
+      const gridColor = dark ? 'rgba(100,116,139,.2)' : 'rgba(148,163,184,.2)';
+      analysisChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: { labels: buckets.map(b => b.label), datasets: [
+          { label: 'Ventas', data: revenue, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.12)', fill: true, tension: .35, pointRadius: 2 },
+          { label: 'Costos', data: costs, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.08)', fill: false, tension: .35, pointRadius: 2 },
+          { label: 'Gastos', data: expenseTotals, borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,.08)', fill: false, tension: .35, pointRadius: 2 },
+          { label: 'Ganancia neta', data: profit, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.08)', fill: false, tension: .35, pointRadius: 2 }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true, padding: 18 } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatCurrency(c.parsed.y)}` } } }, scales: { x: { ticks: { color: textColor, maxTicksLimit: period === 'month' ? 16 : 8 }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textColor, callback: v => formatCurrency(v) }, grid: { color: gridColor } } } }
+      });
+      renderRecurringPayments();
+    }
+
+    function handleAddRecurring(e) {
+      e.preventDefault();
+      const name = document.getElementById('recurring-name').value.trim();
+      const amount = Number(document.getElementById('recurring-amount').value);
+      const day = Number(document.getElementById('recurring-day').value);
+      if (!name || !(amount > 0) || day < 1 || day > 31) return showToast('Revisa el concepto, monto y día de pago.', 'warning');
+      state.recurringPayments = state.recurringPayments || [];
+      state.recurringPayments.unshift({ id: generateId(), name, amount, day, category: document.getElementById('recurring-category').value, method: document.getElementById('recurring-method').value, active: true, paidMonths: [] });
+      saveState(); e.target.reset(); document.getElementById('recurring-day').value = 1;
+      renderRecurringPayments(); showToast('Pago recurrente agregado.', 'success');
+    }
+
+    function renderRecurringPayments() {
+      const list = document.getElementById('recurring-list');
+      if (!list) return;
+      state.recurringPayments = state.recurringPayments || [];
+      const now = new Date(); const ym = formatDateISO(now).slice(0, 7);
+      const active = state.recurringPayments.filter(p => p.active !== false);
+      const paid = active.filter(p => (p.paidMonths || []).includes(ym)).reduce((a, p) => a + Number(p.amount), 0);
+      const total = active.reduce((a, p) => a + Number(p.amount), 0);
+      document.getElementById('recurring-total').textContent = formatCurrency(total);
+      document.getElementById('recurring-paid').textContent = formatCurrency(paid);
+      document.getElementById('recurring-pending').textContent = formatCurrency(total - paid);
+      if (!state.recurringPayments.length) { list.innerHTML = '<div class="text-center py-8 text-sm text-slate-500">Todavía no tienes pagos recurrentes. Agrega el primero arriba.</div>'; return; }
+      list.innerHTML = state.recurringPayments.map(p => {
+        const isPaid = (p.paidMonths || []).includes(ym);
+        const day = Math.min(Number(p.day), new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate());
+        const due = new Date(now.getFullYear(), now.getMonth(), day);
+        const status = p.active === false ? 'Inactivo' : isPaid ? 'Pagado este mes' : due < new Date(now.getFullYear(), now.getMonth(), now.getDate()) ? 'Vencido' : 'Pendiente';
+        const statusClass = isPaid ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : status === 'Vencido' ? 'text-rose-600 bg-rose-50 dark:bg-rose-950/40' : 'text-amber-700 bg-amber-50 dark:bg-amber-950/40';
+        return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><p class="font-bold text-sm">${escapeHTML(p.name)}</p><span class="text-[10px] font-bold px-2 py-1 rounded-full ${statusClass}">${status}</span></div><p class="text-xs text-slate-500 mt-1">Día ${p.day} · ${escapeHTML(p.category)} · ${escapeHTML(p.method)}</p><p class="text-base font-extrabold mt-1">${formatCurrency(p.amount)} <span class="text-[10px] font-medium text-slate-400">/ mes</span></p></div><div class="flex flex-wrap gap-2">${p.active === false ? '' : `<button onclick="registerRecurringPayment('${p.id}')" ${isPaid ? 'disabled' : ''} class="px-3 py-2 rounded-lg text-xs font-semibold ${isPaid ? 'bg-slate-100 text-slate-400 dark:bg-slate-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${isPaid ? 'Registrado' : 'Registrar pago'}</button>`}<button onclick="toggleRecurring('${p.id}')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">${p.active === false ? 'Activar' : 'Pausar'}</button><button onclick="deleteRecurring('${p.id}')" class="px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/30">Eliminar</button></div></div>`;
+      }).join('');
+    }
+
+    function registerRecurringPayment(id) {
+      const item = (state.recurringPayments || []).find(p => p.id === id);
+      if (!item) return;
+      const ym = formatDateISO(new Date()).slice(0, 7);
+      item.paidMonths = item.paidMonths || [];
+      if (item.paidMonths.includes(ym)) return showToast('Este pago ya fue registrado este mes.', 'warning');
+      const lastDay = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+      const day = Math.min(Number(item.day), lastDay);
+      const date = `${ym}-${String(day).padStart(2, '0')}`;
+      state.expenses.unshift({ id: generateId(), concept: `${item.name} (recurrente)`, category: item.category, amount: Number(item.amount), method: item.method, methodLabel: item.method, date, recurringId: item.id });
+      item.paidMonths.push(ym); saveState(); refreshAll();
+      showToast('Pago registrado como gasto del negocio.', 'success');
+    }
+
+    function toggleRecurring(id) {
+      const item = (state.recurringPayments || []).find(p => p.id === id); if (!item) return;
+      item.active = item.active === false; saveState(); renderRecurringPayments();
+    }
+    function deleteRecurring(id) {
+      showConfirm('Eliminar pago recurrente', 'Se eliminará la programación. Los gastos ya registrados no se borrarán.', () => {
+        state.recurringPayments = (state.recurringPayments || []).filter(p => p.id !== id); saveState(); renderRecurringPayments(); showToast('Pago recurrente eliminado.', 'info');
+      });
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function refreshAll() {
+      populateExpensePaymentOptions();
+      populatePersonalPaymentOptions();
+      renderSales();
+      renderExpenses();
+      renderPersonalMovements();
+      renderClients();
+      renderCards();
+      renderCalendar();
+      renderReminders();
+      renderNotifications();
+      if (currentView === 'dashboard') renderDashboard();
+      if (currentView === 'analysis') renderAnalysis();
+      lucide.createIcons();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('notif-wrapper')?.contains(e.target)) {
+        document.getElementById('notif-dropdown')?.classList.add('hidden');
+      }
+      if (!document.getElementById('data-menu-wrapper')?.contains(e.target)) {
+        document.getElementById('data-dropdown')?.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      await ensureDefaultAccount();
+
+      const todayStr = formatDateISO(new Date());
+      document.getElementById('daily-summary-date').value = todayStr;
+      document.getElementById('analysis-month').value = todayStr.slice(0, 7);
+      document.getElementById('sale-date').value = todayStr;
+      document.getElementById('exp-date').value = todayStr;
+      document.getElementById('per-date').value = todayStr;
+      document.getElementById('rem-date').value = todayStr;
+      updatePersonalCategoryOptions();
+
+      document.getElementById('current-date-label').textContent = new Intl.DateTimeFormat('es-MX', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(new Date());
+
+      const session = getActiveSession();
+      if (session) {
+        enterWorkspace(session);
+      } else {
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
